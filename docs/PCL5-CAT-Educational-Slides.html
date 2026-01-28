@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCL-5 CAT Algorithm: Educational Material for Clinicians</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        .reveal {
+            font-size: 28px;
+        }
+        .reveal h1 {
+            font-size: 2.2em;
+            color: #2c3e50;
+        }
+        .reveal h2 {
+            font-size: 1.6em;
+            color: #34495e;
+        }
+        .reveal h3 {
+            font-size: 1.3em;
+            color: #7f8c8d;
+        }
+        .reveal .slides section {
+            text-align: left;
+            padding: 20px;
+        }
+        .reveal .slides section.center {
+            text-align: center;
+        }
+        .formula-box {
+            background: #f8f9fa;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .definition-box {
+            background: #e8f6f3;
+            border-left: 5px solid #1abc9c;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+        .warning-box {
+            background: #fdf2e9;
+            border-left: 5px solid #e67e22;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+        .example-box {
+            background: #ebf5fb;
+            border-left: 5px solid #3498db;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+        .cluster-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.85em;
+        }
+        .cluster-table th, .cluster-table td {
+            border: 1px solid #bdc3c7;
+            padding: 10px 15px;
+            text-align: center;
+        }
+        .cluster-table th {
+            background: #3498db;
+            color: white;
+        }
+        .cluster-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .math-block {
+            font-size: 1.1em;
+            margin: 20px 0;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .positive { color: #27ae60; }
+        .negative { color: #e74c3c; }
+        code {
+            background: #ecf0f1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .flowchart {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .slide-number {
+            font-size: 0.7em;
+            color: #95a5a6;
+        }
+        ul {
+            line-height: 1.6;
+        }
+        .small-text {
+            font-size: 0.8em;
+        }
+        .citation {
+            font-size: 0.7em;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Title Slide -->
+            <section class="center">
+                <h1>PCL-5 Computerized Adaptive Testing (CAT)</h1>
+                <h3>Understanding the Algorithm for Clinical Practice</h3>
+                <p style="margin-top: 50px;">
+                    <strong>Based on:</strong> Finkelman et al. (2017)<br>
+                    <em>Psychological Assessment</em>
+                </p>
+                <p class="small-text" style="margin-top: 30px;">
+                    Educational Material for Clinicians
+                </p>
+            </section>
+
+            <!-- Learning Objectives -->
+            <section>
+                <h2>Learning Objectives</h2>
+                <p>After this presentation, you will understand:</p>
+                <ol>
+                    <li>Why adaptive testing reduces respondent burden</li>
+                    <li>The <strong>Countdown Method</strong> (curtailment) for early termination</li>
+                    <li>DSM-5 <strong>cluster-based scoring</strong> requirements</li>
+                    <li>Mathematical decision rules for classification</li>
+                    <li>Optimal item ordering strategies</li>
+                    <li>Expected efficiency gains in clinical practice</li>
+                </ol>
+            </section>
+
+            <!-- Part 1: Background -->
+            <section>
+                <h2>Part 1: Background</h2>
+                <h3>The PCL-5 and the Burden Problem</h3>
+            </section>
+
+            <!-- PCL-5 Overview -->
+            <section>
+                <h2>The PCL-5 Instrument</h2>
+                <div class="definition-box">
+                    <strong>PCL-5</strong> = PTSD Checklist for DSM-5<br>
+                    A 20-item self-report measure for PTSD symptom assessment
+                </div>
+
+                <h3>Response Scale (0-4 Likert)</h3>
+                <table class="cluster-table">
+                    <tr>
+                        <th>Score</th>
+                        <th>Label</th>
+                        <th>Interpretation</th>
+                    </tr>
+                    <tr><td>0</td><td>Not at all</td><td rowspan="2">Not Endorsed</td></tr>
+                    <tr><td>1</td><td>A little bit</td></tr>
+                    <tr><td>2</td><td>Moderately</td><td rowspan="3" style="background:#d5f5e3;"><strong>Endorsed</strong></td></tr>
+                    <tr><td>3</td><td>Quite a bit</td></tr>
+                    <tr><td>4</td><td>Extremely</td></tr>
+                </table>
+
+                <div class="formula-box">
+                    <strong>Endorsement Rule:</strong> Item is endorsed if score ≥ 2
+                </div>
+            </section>
+
+            <!-- DSM-5 Clusters -->
+            <section>
+                <h2>DSM-5 PTSD Symptom Clusters</h2>
+                <table class="cluster-table">
+                    <tr>
+                        <th>Cluster</th>
+                        <th>Name</th>
+                        <th>Items</th>
+                        <th>Threshold</th>
+                    </tr>
+                    <tr>
+                        <td><strong>B</strong></td>
+                        <td>Intrusion symptoms</td>
+                        <td>1-5 (5 items)</td>
+                        <td>≥ 1 endorsed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>C</strong></td>
+                        <td>Avoidance symptoms</td>
+                        <td>6-7 (2 items)</td>
+                        <td>≥ 1 endorsed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>D</strong></td>
+                        <td>Negative cognitions/mood</td>
+                        <td>8-14 (7 items)</td>
+                        <td>≥ 2 endorsed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E</strong></td>
+                        <td>Arousal/reactivity</td>
+                        <td>15-20 (6 items)</td>
+                        <td>≥ 2 endorsed</td>
+                    </tr>
+                </table>
+
+                <div class="formula-box">
+                    <strong>DSM-5 Criteria Met:</strong> ALL four clusters must meet their thresholds
+                </div>
+            </section>
+
+            <!-- The Problem -->
+            <section>
+                <h2>The Problem: Respondent Burden</h2>
+                <div class="two-column">
+                    <div>
+                        <h3>Standard Administration</h3>
+                        <ul>
+                            <li>All 20 items administered</li>
+                            <li>Same for every respondent</li>
+                            <li>Takes 5-10 minutes</li>
+                            <li>Many items may be "unnecessary"</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Clinical Reality</h3>
+                        <ul>
+                            <li>Most respondents screen negative</li>
+                            <li>Screening in primary care is time-limited</li>
+                            <li>Patient fatigue affects accuracy</li>
+                            <li>Repeated assessments compound burden</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Key Insight:</strong> If a respondent clearly won't meet criteria after a few items,
+                    why continue the full assessment?
+                </div>
+            </section>
+
+            <!-- Part 2: CAT Theory -->
+            <section>
+                <h2>Part 2: Computerized Adaptive Testing</h2>
+                <h3>The Theory Behind Shorter Assessments</h3>
+            </section>
+
+            <!-- CAT Definition -->
+            <section>
+                <h2>What is Computerized Adaptive Testing?</h2>
+                <div class="definition-box">
+                    <strong>Computerized Adaptive Testing (CAT)</strong> is a form of computer-administered
+                    testing in which the next item or set of items is selected based, in part, on the
+                    response(s) to previous items.
+                </div>
+
+                <h3>Two Main Approaches:</h3>
+                <div class="two-column">
+                    <div>
+                        <h4>1. IRT-Based CAT</h4>
+                        <ul>
+                            <li>Uses Item Response Theory</li>
+                            <li>Estimates latent trait (θ)</li>
+                            <li>Selects most informative items</li>
+                            <li>Requires item calibration</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>2. Countdown Method</h4>
+                        <ul>
+                            <li>Rule-based termination</li>
+                            <li>No latent trait modeling</li>
+                            <li>Classification-focused</li>
+                            <li><strong>Used in PCL-5 CAT</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Countdown Method -->
+            <section>
+                <h2>The Countdown Method (Curtailment)</h2>
+                <div class="definition-box">
+                    <strong>Countdown Method:</strong> Terminate testing as soon as the classification
+                    result becomes <em>deterministic</em> (mathematically certain).
+                </div>
+
+                <h3>Two Termination Conditions:</h3>
+
+                <div class="example-box">
+                    <strong>1. Positive Termination:</strong><br>
+                    Stop when the threshold has been reached.<br>
+                    <em>Example: Cluster needs 1 endorsement, patient endorses first item → Stop cluster</em>
+                </div>
+
+                <div class="example-box">
+                    <strong>2. Negative Termination:</strong><br>
+                    Stop when it becomes <em>impossible</em> to reach the threshold.<br>
+                    <em>Example: Cluster needs 2 endorsements, only 1 item remains unanswered with 0 current endorsements → Stop (can't reach 2)</em>
+                </div>
+            </section>
+
+            <!-- Part 3: Mathematics -->
+            <section>
+                <h2>Part 3: The Mathematics</h2>
+                <h3>Formal Decision Rules</h3>
+            </section>
+
+            <!-- Notation -->
+            <section>
+                <h2>Mathematical Notation</h2>
+                <div class="formula-box">
+                    <table style="margin: 0 auto; text-align: left;">
+                        <tr><td><strong>x<sub>i</sub></strong></td><td>= Response to item i (0, 1, 2, 3, or 4)</td></tr>
+                        <tr><td><strong>E<sub>i</sub></strong></td><td>= 1 if x<sub>i</sub> ≥ 2 (endorsed), 0 otherwise</td></tr>
+                        <tr><td><strong>C<sub>k</sub></strong></td><td>= Set of items in cluster k</td></tr>
+                        <tr><td><strong>τ<sub>k</sub></strong></td><td>= Threshold for cluster k</td></tr>
+                        <tr><td><strong>n<sub>k</sub></strong></td><td>= Total items in cluster k</td></tr>
+                        <tr><td><strong>a<sub>k</sub></strong></td><td>= Number of items answered in cluster k</td></tr>
+                        <tr><td><strong>e<sub>k</sub></strong></td><td>= Current endorsement count in cluster k</td></tr>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Endorsement Formula -->
+            <section>
+                <h2>Endorsement Counting</h2>
+
+                <div class="formula-box">
+                    <h3>Current Endorsement Count for Cluster k:</h3>
+                    <p class="math-block">
+                        e<sub>k</sub> = Σ<sub>i∈C<sub>k</sub></sub> E<sub>i</sub> &nbsp;&nbsp; where E<sub>i</sub> = 𝟙(x<sub>i</sub> ≥ 2)
+                    </p>
+                </div>
+
+                <div class="formula-box">
+                    <h3>Maximum Possible Endorsements:</h3>
+                    <p class="math-block">
+                        e<sub>k</sub><sup>max</sup> = e<sub>k</sub> + (n<sub>k</sub> - a<sub>k</sub>)
+                    </p>
+                    <p class="small-text">Current endorsements + remaining unanswered items (assuming all remaining could be endorsed)</p>
+                </div>
+
+                <div class="example-box">
+                    <strong>Example - Cluster D (7 items, threshold = 2):</strong><br>
+                    After 5 items answered: e<sub>D</sub> = 1 endorsement, 2 items remaining<br>
+                    e<sub>D</sub><sup>max</sup> = 1 + 2 = 3 &nbsp;&nbsp; ✓ Can still reach threshold of 2
+                </div>
+            </section>
+
+            <!-- Cluster Decision Rules -->
+            <section>
+                <h2>Cluster-Level Decision Rules</h2>
+
+                <div class="formula-box" style="background: #d5f5e3;">
+                    <h3 class="positive">Cluster is POSITIVE when:</h3>
+                    <p class="math-block">
+                        e<sub>k</sub> ≥ τ<sub>k</sub>
+                    </p>
+                    <p>Current endorsements meet or exceed threshold</p>
+                </div>
+
+                <div class="formula-box" style="background: #fadbd8;">
+                    <h3 class="negative">Cluster is DEFINITIVELY NEGATIVE when:</h3>
+                    <p class="math-block">
+                        e<sub>k</sub><sup>max</sup> < τ<sub>k</sub>
+                    </p>
+                    <p>Maximum possible endorsements cannot reach threshold</p>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Critical Point:</strong> If ANY cluster becomes definitively negative,
+                    the entire test terminates immediately (DSM-5 requires ALL clusters positive).
+                </div>
+            </section>
+
+            <!-- Worked Example -->
+            <section>
+                <h2>Worked Example: Cluster C (Avoidance)</h2>
+                <p><strong>Cluster C:</strong> 2 items (items 6, 7), threshold = 1 endorsement</p>
+
+                <table class="cluster-table">
+                    <tr>
+                        <th>Step</th>
+                        <th>Item</th>
+                        <th>Response</th>
+                        <th>e<sub>C</sub></th>
+                        <th>e<sub>C</sub><sup>max</sup></th>
+                        <th>Decision</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Item 6</td>
+                        <td>1 (A little bit)</td>
+                        <td>0</td>
+                        <td>0 + 1 = 1</td>
+                        <td>Continue (1 ≥ 1 possible)</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Item 7</td>
+                        <td>0 (Not at all)</td>
+                        <td>0</td>
+                        <td>0 + 0 = 0</td>
+                        <td class="negative"><strong>STOP: 0 < 1</strong></td>
+                    </tr>
+                </table>
+
+                <div class="formula-box" style="background: #fadbd8;">
+                    <strong>Result:</strong> Cluster C is definitively negative.<br>
+                    <strong>Action:</strong> Terminate entire test. Classification = <span class="negative">NEGATIVE</span>
+                </div>
+            </section>
+
+            <!-- Alternative Example -->
+            <section>
+                <h2>Alternative Example: Positive Path</h2>
+                <p><strong>Cluster C:</strong> 2 items (items 6, 7), threshold = 1 endorsement</p>
+
+                <table class="cluster-table">
+                    <tr>
+                        <th>Step</th>
+                        <th>Item</th>
+                        <th>Response</th>
+                        <th>e<sub>C</sub></th>
+                        <th>Decision</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Item 6</td>
+                        <td>3 (Quite a bit)</td>
+                        <td>1</td>
+                        <td class="positive"><strong>CLUSTER POSITIVE</strong></td>
+                    </tr>
+                    <tr>
+                        <td>-</td>
+                        <td>Item 7</td>
+                        <td><em>Not administered</em></td>
+                        <td>-</td>
+                        <td>Skip to next cluster</td>
+                    </tr>
+                </table>
+
+                <div class="formula-box" style="background: #d5f5e3;">
+                    <strong>Result:</strong> Cluster C is positive (e<sub>C</sub> = 1 ≥ τ<sub>C</sub> = 1)<br>
+                    <strong>Action:</strong> Move to next cluster. <strong>1 item saved!</strong>
+                </div>
+            </section>
+
+            <!-- Total Score Mode -->
+            <section>
+                <h2>Alternative: Total Score Mode</h2>
+                <div class="definition-box">
+                    <strong>Total Score Cutoff:</strong> Sum of all responses ≥ 33 indicates provisional PTSD
+                </div>
+
+                <div class="formula-box">
+                    <h3>Current Score:</h3>
+                    <p class="math-block">S = Σ<sub>i=1</sub><sup>20</sup> x<sub>i</sub></p>
+
+                    <h3>Score Bounds:</h3>
+                    <p class="math-block">
+                        S<sub>min</sub> = S<sub>current</sub> &nbsp;&nbsp;&nbsp; (remaining items could all be 0)
+                    </p>
+                    <p class="math-block">
+                        S<sub>max</sub> = S<sub>current</sub> + 4 × (items remaining)
+                    </p>
+                </div>
+
+                <div class="two-column">
+                    <div class="example-box" style="background: #d5f5e3;">
+                        <strong>Positive Termination:</strong><br>
+                        S<sub>min</sub> ≥ 33
+                    </div>
+                    <div class="example-box" style="background: #fadbd8;">
+                        <strong>Negative Termination:</strong><br>
+                        S<sub>max</sub> < 33
+                    </div>
+                </div>
+            </section>
+
+            <!-- Part 4: Optimization -->
+            <section>
+                <h2>Part 4: Item Ordering Optimization</h2>
+                <h3>Maximizing Efficiency Through Strategic Ordering</h3>
+            </section>
+
+            <!-- Why Order Matters -->
+            <section>
+                <h2>Why Does Item Order Matter?</h2>
+
+                <div class="definition-box">
+                    <strong>Key Insight:</strong> The order in which items are presented affects how
+                    quickly we can reach a deterministic classification.
+                </div>
+
+                <h3>Consider Two Scenarios for Cluster B (threshold = 1):</h3>
+
+                <div class="two-column">
+                    <div class="example-box">
+                        <strong>Scenario A: High-endorsement item first</strong><br>
+                        Item 4 (mean = 2.01) → Endorsed<br>
+                        <span class="positive">Stop after 1 item!</span>
+                    </div>
+                    <div class="example-box">
+                        <strong>Scenario B: Low-endorsement item first</strong><br>
+                        Item 3 (mean = 1.12) → Not endorsed<br>
+                        Continue to next item...
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    By presenting items with higher probability of endorsement first, we maximize
+                    the chance of early positive termination.
+                </div>
+            </section>
+
+            <!-- Mean Score Procedure -->
+            <section>
+                <h2>The Mean Score Procedure</h2>
+
+                <div class="definition-box">
+                    <strong>Mean Score Procedure:</strong> Order items by their average response score
+                    in a reference population. Present highest-scoring items first.
+                </div>
+
+                <div class="formula-box">
+                    <h3>Item Order Rule:</h3>
+                    <p class="math-block">
+                        Present items in order: μ<sub>i</sub> ≥ μ<sub>j</sub> ⟹ item i before item j
+                    </p>
+                    <p class="small-text">where μ<sub>i</sub> = mean score for item i in reference population</p>
+                </div>
+
+                <h3>Rationale:</h3>
+                <ul>
+                    <li>Higher mean → more likely to be endorsed</li>
+                    <li>Endorsed items early → faster positive termination</li>
+                    <li>Simple to implement: just sort by mean</li>
+                </ul>
+            </section>
+
+            <!-- Item Mean Scores -->
+            <section>
+                <h2>PCL-5 Item Mean Scores</h2>
+                <div class="two-column">
+                    <div>
+                        <h4>Cluster B (Intrusion)</h4>
+                        <table class="cluster-table small-text">
+                            <tr><th>Item</th><th>Mean</th><th>Order</th></tr>
+                            <tr><td>4</td><td>2.01</td><td>1st</td></tr>
+                            <tr><td>1</td><td>1.89</td><td>2nd</td></tr>
+                            <tr><td>5</td><td>1.67</td><td>3rd</td></tr>
+                            <tr><td>2</td><td>1.45</td><td>4th</td></tr>
+                            <tr><td>3</td><td>1.12</td><td>5th</td></tr>
+                        </table>
+
+                        <h4>Cluster C (Avoidance)</h4>
+                        <table class="cluster-table small-text">
+                            <tr><th>Item</th><th>Mean</th><th>Order</th></tr>
+                            <tr><td>6</td><td>1.95</td><td>1st</td></tr>
+                            <tr><td>7</td><td>1.78</td><td>2nd</td></tr>
+                        </table>
+                    </div>
+                    <div>
+                        <h4>Cluster D (Cognitions/Mood)</h4>
+                        <table class="cluster-table small-text">
+                            <tr><th>Item</th><th>Mean</th><th>Order</th></tr>
+                            <tr><td>11</td><td>1.89</td><td>1st</td></tr>
+                            <tr><td>13</td><td>1.78</td><td>2nd</td></tr>
+                            <tr><td>12</td><td>1.67</td><td>3rd</td></tr>
+                            <tr><td>9</td><td>1.56</td><td>4th</td></tr>
+                            <tr><td>14</td><td>1.45</td><td>5th</td></tr>
+                            <tr><td>10</td><td>1.34</td><td>6th</td></tr>
+                            <tr><td>8</td><td>1.23</td><td>7th</td></tr>
+                        </table>
+
+                        <h4>Cluster E (Arousal)</h4>
+                        <table class="cluster-table small-text">
+                            <tr><th>Item</th><th>Mean</th><th>Order</th></tr>
+                            <tr><td>20</td><td>2.12</td><td>1st</td></tr>
+                            <tr><td>17</td><td>1.95</td><td>2nd</td></tr>
+                            <tr><td>19</td><td>1.89</td><td>3rd</td></tr>
+                            <tr><td>18</td><td>1.78</td><td>4th</td></tr>
+                            <tr><td>15</td><td>1.56</td><td>5th</td></tr>
+                            <tr><td>16</td><td>0.89</td><td>6th</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Between-Cluster Ordering -->
+            <section>
+                <h2>Between-Cluster Ordering: The Critical Factor</h2>
+
+                <div class="warning-box">
+                    <strong>Key Finding from Finkelman et al.:</strong> The order of clusters has a
+                    MUCH greater impact on efficiency than the order of items within clusters.
+                </div>
+
+                <h3>Why Present Some Clusters First?</h3>
+                <ul>
+                    <li>If a cluster fails → entire test stops (DSM-5 requires all)</li>
+                    <li>Present clusters most likely to fail first</li>
+                    <li>Shorter clusters with low base rates = faster termination</li>
+                </ul>
+
+                <div class="formula-box" style="background: #d5f5e3;">
+                    <h3>Optimal Cluster Order (Finkelman et al.):</h3>
+                    <p style="font-size: 1.5em; font-weight: bold;">
+                        C → E → B → D
+                    </p>
+                    <p class="small-text">Avoidance → Arousal → Intrusion → Cognitions/Mood</p>
+                </div>
+            </section>
+
+            <!-- Why C First -->
+            <section>
+                <h2>Why Cluster C First?</h2>
+
+                <table class="cluster-table">
+                    <tr>
+                        <th>Cluster</th>
+                        <th>Items</th>
+                        <th>Threshold</th>
+                        <th>% Negative in Sample</th>
+                    </tr>
+                    <tr style="background: #d5f5e3;">
+                        <td><strong>C (Avoidance)</strong></td>
+                        <td>2</td>
+                        <td>1</td>
+                        <td><strong>89.2%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>E (Arousal)</td>
+                        <td>6</td>
+                        <td>2</td>
+                        <td>73.5%</td>
+                    </tr>
+                    <tr>
+                        <td>B (Intrusion)</td>
+                        <td>5</td>
+                        <td>1</td>
+                        <td>61.3%</td>
+                    </tr>
+                    <tr>
+                        <td>D (Cognitions)</td>
+                        <td>7</td>
+                        <td>2</td>
+                        <td>68.9%</td>
+                    </tr>
+                </table>
+
+                <div class="formula-box">
+                    <strong>Cluster C advantages:</strong><br>
+                    1. Shortest cluster (only 2 items)<br>
+                    2. Highest negative rate (89.2% fail this cluster)<br>
+                    3. Early termination for ~89% of respondents!
+                </div>
+            </section>
+
+            <!-- Efficiency Comparison -->
+            <section>
+                <h2>Efficiency: Ordering Comparison</h2>
+
+                <table class="cluster-table">
+                    <tr>
+                        <th>Cluster Order</th>
+                        <th>Average Items Administered</th>
+                        <th>Savings vs. Full Test</th>
+                    </tr>
+                    <tr>
+                        <td>Standard (B, C, D, E)</td>
+                        <td>5.35 items</td>
+                        <td>73% reduction</td>
+                    </tr>
+                    <tr style="background: #d5f5e3;">
+                        <td><strong>Optimal (C, E, B, D)</strong></td>
+                        <td><strong>2.70 items</strong></td>
+                        <td><strong>86.5% reduction</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Worst case (D, B, E, C)</td>
+                        <td>6.57 items</td>
+                        <td>67% reduction</td>
+                    </tr>
+                </table>
+
+                <div class="warning-box">
+                    <strong>Impact:</strong> Optimal ordering administers ~50% fewer items than standard PCL-5 order!
+                </div>
+
+                <p class="citation">Data from Finkelman et al. (2017), N=942 Hurricane Sandy survivors</p>
+            </section>
+
+            <!-- Part 5: Clinical Implementation -->
+            <section>
+                <h2>Part 5: Clinical Implementation</h2>
+                <h3>How It Works in Practice</h3>
+            </section>
+
+            <!-- Algorithm Flowchart -->
+            <section>
+                <h2>Cluster-Based CAT Algorithm</h2>
+                <div class="flowchart">
+                    <pre style="font-family: monospace; text-align: left; font-size: 0.65em;">
+┌─────────────────────────────────────────────────────────────┐
+│                      START TEST                              │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│     FOR EACH CLUSTER IN ORDER: C → E → B → D                │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+            ┌───────────────────────────────┐
+            │   Is cluster threshold met?   │
+            │      (endorsements ≥ τ)       │
+            └───────────────────────────────┘
+                    │               │
+                   YES             NO
+                    │               │
+                    ▼               ▼
+        ┌──────────────┐    ┌─────────────────────┐
+        │ Skip remaining│    │ Can threshold still │
+        │ cluster items │    │ be reached?         │
+        │ → Next cluster│    │ (e_max ≥ τ)         │
+        └──────────────┘    └─────────────────────┘
+                                   │           │
+                                  YES         NO
+                                   │           │
+                                   ▼           ▼
+                        ┌──────────────┐  ┌─────────────────┐
+                        │ Administer   │  │ STOP TEST       │
+                        │ next item    │  │ Result: NEGATIVE│
+                        │ (by mean ↓)  │  └─────────────────┘
+                        └──────────────┘
+                                   │
+                            (loop back to check)
+
+┌─────────────────────────────────────────────────────────────┐
+│     AFTER ALL CLUSTERS: All positive? → POSITIVE            │
+│                         Any negative? → NEGATIVE            │
+└─────────────────────────────────────────────────────────────┘
+                    </pre>
+                </div>
+            </section>
+
+            <!-- Example Session 1 -->
+            <section>
+                <h2>Example Session: Negative Result</h2>
+                <p><strong>Patient:</strong> Low symptom burden, screens negative</p>
+
+                <table class="cluster-table small-text">
+                    <tr>
+                        <th>Step</th>
+                        <th>Cluster</th>
+                        <th>Item</th>
+                        <th>Response</th>
+                        <th>Endorsements</th>
+                        <th>Status</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>C</td>
+                        <td>6: Avoiding memories...</td>
+                        <td>1 (A little bit)</td>
+                        <td>0/1 needed</td>
+                        <td>Continue</td>
+                    </tr>
+                    <tr style="background: #fadbd8;">
+                        <td>2</td>
+                        <td>C</td>
+                        <td>7: Avoiding reminders...</td>
+                        <td>0 (Not at all)</td>
+                        <td>0/1 needed</td>
+                        <td class="negative"><strong>STOP</strong></td>
+                    </tr>
+                </table>
+
+                <div class="formula-box" style="background: #fadbd8;">
+                    <strong>Result after 2 items:</strong> Cluster C failed (0 endorsements, needed 1)<br>
+                    <strong>Classification:</strong> <span class="negative">NEGATIVE</span><br>
+                    <strong>Items saved:</strong> 18 out of 20 (90% reduction!)
+                </div>
+            </section>
+
+            <!-- Example Session 2 -->
+            <section>
+                <h2>Example Session: Positive Result</h2>
+                <p><strong>Patient:</strong> Significant PTSD symptoms</p>
+
+                <table class="cluster-table small-text">
+                    <tr>
+                        <th>Cluster</th>
+                        <th>Items Administered</th>
+                        <th>Key Responses</th>
+                        <th>Result</th>
+                    </tr>
+                    <tr style="background: #d5f5e3;">
+                        <td>C (Avoidance)</td>
+                        <td>1 (Item 6)</td>
+                        <td>Score: 3 (endorsed)</td>
+                        <td class="positive">✓ Met (1/1)</td>
+                    </tr>
+                    <tr style="background: #d5f5e3;">
+                        <td>E (Arousal)</td>
+                        <td>2 (Items 20, 17)</td>
+                        <td>Scores: 4, 3 (both endorsed)</td>
+                        <td class="positive">✓ Met (2/2)</td>
+                    </tr>
+                    <tr style="background: #d5f5e3;">
+                        <td>B (Intrusion)</td>
+                        <td>1 (Item 4)</td>
+                        <td>Score: 4 (endorsed)</td>
+                        <td class="positive">✓ Met (1/1)</td>
+                    </tr>
+                    <tr style="background: #d5f5e3;">
+                        <td>D (Cognitions)</td>
+                        <td>3 (Items 11, 13, 12)</td>
+                        <td>Scores: 3, 2, 1 (2 endorsed)</td>
+                        <td class="positive">✓ Met (2/2)</td>
+                    </tr>
+                </table>
+
+                <div class="formula-box" style="background: #d5f5e3;">
+                    <strong>Total items administered:</strong> 7 out of 20<br>
+                    <strong>Classification:</strong> <span class="positive">POSITIVE</span><br>
+                    <strong>Items saved:</strong> 13 (65% reduction)
+                </div>
+            </section>
+
+            <!-- Clinical Considerations -->
+            <section>
+                <h2>Clinical Considerations</h2>
+
+                <div class="two-column">
+                    <div>
+                        <h3 class="positive">Advantages</h3>
+                        <ul>
+                            <li>Reduced patient burden</li>
+                            <li>Faster screening in busy clinics</li>
+                            <li>Equivalent classification accuracy</li>
+                            <li>No additional training needed</li>
+                            <li>Same DSM-5 criteria applied</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="negative">Limitations</h3>
+                        <ul>
+                            <li>Requires computerized administration</li>
+                            <li>Total symptom severity not calculated</li>
+                            <li>May not assess all symptom domains</li>
+                            <li>Classification only (not continuous score)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Important:</strong> CAT provides classification (positive/negative) only.
+                    For detailed symptom profiling or severity tracking, full PCL-5 administration
+                    may still be preferred.
+                </div>
+            </section>
+
+            <!-- When to Use Which Mode -->
+            <section>
+                <h2>Choosing the Scoring Mode</h2>
+
+                <div class="two-column">
+                    <div class="example-box">
+                        <h3>Cluster-Based Mode</h3>
+                        <p><strong>Use when:</strong></p>
+                        <ul>
+                            <li>DSM-5 diagnostic alignment needed</li>
+                            <li>Screening in general population</li>
+                            <li>Maximum efficiency desired</li>
+                            <li>Classification is primary goal</li>
+                        </ul>
+                        <p><strong>Average items:</strong> ~2.7</p>
+                    </div>
+                    <div class="example-box">
+                        <h3>Total Score Mode</h3>
+                        <p><strong>Use when:</strong></p>
+                        <ul>
+                            <li>Symptom severity level needed</li>
+                            <li>Monitoring treatment response</li>
+                            <li>Cutoff score (33) is standard</li>
+                            <li>Full picture more important</li>
+                        </ul>
+                        <p><strong>Average items:</strong> Variable (~8-12)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Summary Slide -->
+            <section>
+                <h2>Summary: Key Takeaways</h2>
+
+                <div class="definition-box">
+                    <ol>
+                        <li><strong>Countdown Method:</strong> Stop when result is mathematically certain</li>
+                        <li><strong>Cluster Thresholds:</strong> B≥1, C≥1, D≥2, E≥2 (all must be met)</li>
+                        <li><strong>Optimal Order:</strong> C → E → B → D (not standard order!)</li>
+                        <li><strong>Item Ordering:</strong> Present high-mean items first within clusters</li>
+                        <li><strong>Efficiency:</strong> Average 2.7 items vs. 20 (~86% reduction)</li>
+                        <li><strong>Accuracy:</strong> Same classification as full PCL-5</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Mathematical Summary -->
+            <section>
+                <h2>Mathematical Summary</h2>
+
+                <div class="formula-box">
+                    <h3>Termination Rules</h3>
+                    <table style="margin: 0 auto; text-align: left;">
+                        <tr>
+                            <td><strong>Cluster Positive:</strong></td>
+                            <td>e<sub>k</sub> ≥ τ<sub>k</sub></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cluster Negative:</strong></td>
+                            <td>e<sub>k</sub> + (n<sub>k</sub> - a<sub>k</sub>) < τ<sub>k</sub></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Test Positive:</strong></td>
+                            <td>∀k : e<sub>k</sub> ≥ τ<sub>k</sub></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Test Negative:</strong></td>
+                            <td>∃k : cluster k definitively negative</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="formula-box">
+                    <h3>Constants</h3>
+                    <p>
+                        Endorsement threshold: <strong>x<sub>i</sub> ≥ 2</strong><br>
+                        Total score cutoff: <strong>S ≥ 33</strong><br>
+                        Maximum possible score: <strong>80</strong> (20 × 4)
+                    </p>
+                </div>
+            </section>
+
+            <!-- References -->
+            <section>
+                <h2>References</h2>
+
+                <div style="font-size: 0.8em; text-align: left;">
+                    <p><strong>Primary Source:</strong></p>
+                    <p style="margin-left: 20px;">
+                        Finkelman, M. D., Smits, N., Kim, W., & Riley, B. (2017).
+                        Item ordering and computerized classification tests with cluster-based scoring:
+                        An investigation of the countdown method.
+                        <em>Psychological Assessment, 29</em>(9), 1129-1138.
+                    </p>
+
+                    <p><strong>PCL-5 Original Development:</strong></p>
+                    <p style="margin-left: 20px;">
+                        Weathers, F. W., Litz, B. T., Keane, T. M., Palmieri, P. A., Marx, B. P., &
+                        Schnurr, P. P. (2013). The PTSD Checklist for DSM-5 (PCL-5).
+                        <em>National Center for PTSD</em>.
+                    </p>
+
+                    <p><strong>DSM-5 PTSD Criteria:</strong></p>
+                    <p style="margin-left: 20px;">
+                        American Psychiatric Association. (2013).
+                        <em>Diagnostic and statistical manual of mental disorders</em> (5th ed.).
+                    </p>
+                </div>
+            </section>
+
+            <!-- Questions -->
+            <section class="center">
+                <h1>Questions?</h1>
+                <p style="font-size: 1.2em; margin-top: 50px;">
+                    For implementation details, see:<br>
+                    <code>src/logic/catEngine.js</code><br>
+                    <code>src/logic/scoring.js</code>
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            slideNumber: true,
+            transition: 'slide',
+            center: false,
+            width: 1200,
+            height: 800,
+            margin: 0.1
+        });
+    </script>
+</body>
+</html>
